@@ -5,16 +5,21 @@ A ready-made Linux desktop for DFT that runs in your web browser. Works on Mac, 
 ## What's installed
 - Quantum ESPRESSO 7.6 (full)
 - PWTK 3.2
-- XCrySDen
+- Viewers: XCrySDen, Avogadro, VESTA (see below)
+- Plots: gnuplot and Grace (xmgrace)
 - Python and conda (numpy, scipy, matplotlib, ASE, pymatgen)
 - QE Input Builder ([qeinput](https://github.com/sairajdream/qeinput))
 - AI Helper ([free-ai-terminal](https://github.com/sairajdream/free-ai-terminal))
 - Git, GitHub Sync and tmate
 
+**VESTA** is free for academic use, but its licence doesn't let us include it, so it installs itself:
+- **Windows, Linux and Intel Macs:** double-click the **VESTA** icon, type `yes` to accept its licence, and it downloads (about 25 MB, one time only; Update and Reset keep it).
+- **Macs with an Apple chip (M1 or newer):** VESTA doesn't run inside QE2027. Install the free Mac version from https://jp-minerals.org/vesta/en/download.html and open your files from the **dft_work** folder.
+
 ## You need
 - 8 GB RAM or more
 - 10 GB free disk space
-- Internet for the first start (about 1.6 GB download)
+- Internet for the first start (about 1.7 GB download)
 - Permission to install apps on your laptop
 
 ---
