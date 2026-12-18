@@ -12,13 +12,13 @@ WORK="$HOME/dft_work"                       # files saved here are on this compu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 URL="http://localhost:$PORT"
 
+# Image file from the GitHub release page (for slow internet or a USB stick): if it is in Downloads
+# or next to this file, the first start installs from it instead of downloading
 case "$(uname -m)" in
-    arm64|aarch64) ARCH=arm64 ;;
-    x86_64|amd64)  ARCH=amd64 ;;
+    arm64|aarch64) FILE=QE2027_image_ARM;       OTHER=QE2027_image_Intel_AMD ;;
+    x86_64|amd64)  FILE=QE2027_image_Intel_AMD; OTHER=QE2027_image_ARM ;;
     *) echo "Unsupported computer type: $(uname -m)"; exit 1 ;;
 esac
-# Optional offline install: qe2027-<arch>.tar.gz next to this file is used instead of downloading
-TARBALL="$HERE/qe2027-$ARCH.tar.gz"
 
 # Docker Desktop puts its `docker` command in /usr/local/bin or ~/.docker/bin depending on an install
 # choice, and a double-clicked script may not have either on PATH; the app always carries its own copy
@@ -45,13 +45,23 @@ ensure_docker() {
     die "Docker didn't start. Open Docker, wait until it's ready, then try again."
 }
 
+# Newest matching file in this folder, one folder up or Downloads ("name (1).tar" too, if the browser renamed it)
+find_file() {
+    ls -t "$HERE/$1"*.tar "$HERE/../$1"*.tar "$HOME/Downloads/$1"*.tar 2>/dev/null | head -n 1
+}
+
 get_image() {
-    if [ -f "$TARBALL" ]; then
-        echo "Installing QE2027 from $TARBALL (1-3 minutes)..."
-        docker load -i "$TARBALL" || die "Couldn't load $TARBALL."
+    local f
+    f=$(find_file "$FILE")
+    if [ -n "$f" ]; then
+        echo "Installing QE2027 from $f (1-3 minutes)..."
+        docker load -i "$f" >/dev/null && docker image inspect "$IMAGE" >/dev/null 2>&1 \
+            || die "That file is incomplete or damaged. Delete it and download it again."
+        echo "Done. You can delete $(basename "$f") now (or keep it for another computer)."
     else
-        echo "Downloading QE2027 (about 1.6 GB, one time only)..."
-        docker pull "$IMAGE" || die "Download failed. Check your internet connection and try again."
+        [ -n "$(find_file "$OTHER")" ] && echo "Note: $OTHER.tar is for other computers; this one needs $FILE.tar."
+        echo "Downloading QE2027 (about 1.7 GB, one time only)..."
+        docker pull "$IMAGE" || die "Download failed. Check your internet connection and try again, or download $FILE.tar from the GitHub page."
     fi
 }
 
@@ -75,6 +85,8 @@ open_desktop() {
     echo "Your files: $WORK"
     if [ "$(uname)" = "Darwin" ]; then open "$URL"; else xdg-open "$URL" >/dev/null 2>&1 || true; fi
 }
+
+layers() { docker image inspect -f '{{.RootFS.Layers}}' "$1" 2>/dev/null; }
 
 confirm() {
     read -r -p "$1 Continue? [y/N] " a
@@ -100,13 +112,14 @@ do_stop() {
 }
 
 do_update() {
-    [ -f "$TARBALL" ] && die "This is an offline copy. Ask the instructor for the new version."
-    local old new
+    local old new cur
     old=$(docker image inspect -f '{{.Id}}' "$IMAGE" 2>/dev/null)
     echo "Checking for a new version..."
     docker pull "$IMAGE" || die "Download failed. Check your internet connection and try again."
     new=$(docker image inspect -f '{{.Id}}' "$IMAGE")
-    if [ "$(docker container inspect -f '{{.Image}}' "$NAME" 2>/dev/null)" = "$new" ]; then
+    cur=$(docker container inspect -f '{{.Image}}' "$NAME" 2>/dev/null)
+    # Same layers = same system (an install from the image file has a different ID for the same content)
+    if [ "$cur" = "$new" ] || { [ -n "$cur" ] && [ "$(layers "$cur")" = "$(layers "$new")" ]; }; then
         echo "You already have the latest version."
         return
     fi

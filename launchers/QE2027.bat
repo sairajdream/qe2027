@@ -12,11 +12,12 @@ set "WORK=%USERPROFILE%\dft_work"
 set "HERE=%~dp0"
 set "URL=http://localhost:%PORT%"
 
-set "ARCH=amd64"
-if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "ARCH=arm64"
-if /i "%PROCESSOR_ARCHITEW6432%"=="ARM64" set "ARCH=arm64"
-rem Optional offline install: qe2027-<arch>.tar.gz next to this file is used instead of downloading
-set "TARBALL=%HERE%qe2027-%ARCH%.tar.gz"
+rem Image file from the GitHub release page (for slow internet or a USB stick): if it is in Downloads
+rem or next to this file, the first start installs from it instead of downloading
+set "FILE=QE2027_image_Intel_AMD"
+set "OTHER=QE2027_image_ARM"
+if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" (set "FILE=QE2027_image_ARM"& set "OTHER=QE2027_image_Intel_AMD")
+if /i "%PROCESSOR_ARCHITEW6432%"=="ARM64" (set "FILE=QE2027_image_ARM"& set "OTHER=QE2027_image_Intel_AMD")
 
 rem A fresh Docker Desktop install may not be on PATH until the next sign-in
 set "PATH=%PATH%;C:\Program Files\Docker\Docker\resources\bin"
@@ -64,16 +65,33 @@ for /l %%i in (1,1,60) do (
 echo Docker didn't start. Open Docker Desktop, wait until it says "Engine running", then try again.
 exit /b 1
 
+:find_file
+rem Sets FOUND to a file named %1*.tar in Downloads, next to this file, or one folder up
+rem ("name (1).tar" too, if the browser renamed it)
+set "FOUND="
+for %%f in ("%USERPROFILE%\Downloads\%~1*.tar" "%HERE%..\%~1*.tar" "%HERE%%~1*.tar") do set "FOUND=%%~ff"
+exit /b 0
+
 :get_image
-if exist "%TARBALL%" (
-    echo Installing QE2027 from %TARBALL% ^(1-3 minutes^)...
-    docker load -i "%TARBALL%"
-) else (
-    echo Downloading QE2027 ^(about 1.6 GB, one time only^)...
-    docker pull %IMAGE%
-)
+call :find_file %FILE%
+if not defined FOUND goto :pull_image
+echo Installing QE2027 from !FOUND! ^(1-3 minutes^)...
+docker load -i "!FOUND!" >nul 2>&1
+docker image inspect %IMAGE% >nul 2>&1
 if errorlevel 1 (
-    echo Download failed. Check your internet connection and try again.
+    echo That file is incomplete or damaged. Delete it and download it again.
+    exit /b 1
+)
+echo Done. You can delete the file now ^(or keep it for another computer^).
+exit /b 0
+
+:pull_image
+call :find_file %OTHER%
+if defined FOUND echo Note: %OTHER%.tar is for other computers; this one needs %FILE%.tar.
+echo Downloading QE2027 ^(about 1.7 GB, one time only^)...
+docker pull %IMAGE%
+if errorlevel 1 (
+    echo Download failed. Check your internet connection and try again, or download %FILE%.tar from the GitHub page.
     exit /b 1
 )
 exit /b 0
@@ -125,7 +143,6 @@ if errorlevel 1 (echo QE2027 is not running.) else (echo Stopped. Everything is 
 exit /b 0
 
 :do_update
-if exist "%TARBALL%" (echo This is an offline copy. Ask the instructor for the new version.& exit /b 1)
 set "OLD="
 for /f "delims=" %%s in ('docker image inspect -f "{{.Id}}" %IMAGE% 2^>nul') do set "OLD=%%s"
 echo Checking for a new version...
@@ -136,10 +153,16 @@ for /f "delims=" %%s in ('docker image inspect -f "{{.Id}}" %IMAGE%') do set "NE
 set "CUR="
 for /f "delims=" %%s in ('docker container inspect -f "{{.Image}}" %NAME% 2^>nul') do set "CUR=%%s"
 if "!CUR!"=="!NEW!" (echo You already have the latest version.& exit /b 0)
-if not "!CUR!"=="" (
-    call :confirm "Updating gives you a fresh new system. Your dft_work files, GitHub login and keys are kept. Apps you installed yourself must be installed again." || exit /b 1
-    docker rm -f %NAME% >nul
-)
+if "!CUR!"=="" goto :update_new
+rem Same layers = same system (an install from the image file has a different ID for the same content)
+set "LCUR="
+set "LNEW="
+for /f "delims=" %%s in ('docker image inspect -f "{{.RootFS.Layers}}" %CUR%') do set "LCUR=%%s"
+for /f "delims=" %%s in ('docker image inspect -f "{{.RootFS.Layers}}" %NEW%') do set "LNEW=%%s"
+if "!LCUR!"=="!LNEW!" (echo You already have the latest version.& exit /b 0)
+call :confirm "Updating gives you a fresh new system. Your dft_work files, GitHub login and keys are kept. Apps you installed yourself must be installed again." || exit /b 1
+docker rm -f %NAME% >nul
+:update_new
 if not "!OLD!"=="" if not "!OLD!"=="!NEW!" docker rmi !OLD! >nul 2>&1
 call :create || exit /b 1
 call :open_desktop
