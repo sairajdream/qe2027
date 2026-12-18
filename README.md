@@ -24,6 +24,13 @@ A ready-made Linux desktop for DFT that runs in your web browser. Works on Mac, 
 
 ---
 
+## Videos
+
+Short videos that show every step:
+- **Mac:** [mhvn.uk/qe2027_mac](https://mhvn.uk/qe2027_mac)
+- **Windows:** [mhvn.uk/qe2027_windows](https://mhvn.uk/qe2027_windows)
+- **Linux:** [mhvn.uk/qe2027_linux](https://mhvn.uk/qe2027_linux)
+
 ## Step 1: Start the downloads (do this first)
 
 The first file is big (about 1.7 GB), so start it now. It downloads while you install Docker in Step 2.
