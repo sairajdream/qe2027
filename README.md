@@ -19,12 +19,49 @@ A ready-made Linux desktop for DFT that runs in your web browser. Works on Mac, 
 ## You need
 - 8 GB RAM or more
 - 10 GB free disk space
-- Internet for the first start (about 1.7 GB download), or the image file ([see below](#slow-internet-download-the-image-file))
+- Internet to download QE2027 once (about 1.7 GB)
 - Permission to install apps on your laptop
 
 ---
 
-## Step 1: Install Docker (one time)
+## Step 1: Start the downloads (do this first)
+
+The first file is big (about 1.7 GB), so start it now. It downloads while you install Docker in Step 2.
+
+**1. The QE2027 image** (the whole system, in one file). Pick the one for your computer:
+
+- **Mac with an Apple chip (M1 or newer), or Windows on ARM:** [QE2027_image_ARM.tar](https://github.com/sairajdream/qe2027/releases/download/v2.0/QE2027_image_ARM.tar) (1.7 GB)
+- **All other computers** (Windows, Linux, Intel Mac): [QE2027_image_Intel_AMD.tar](https://github.com/sairajdream/qe2027/releases/download/v2.0/QE2027_image_Intel_AMD.tar) (1.6 GB)
+
+Not sure which Mac you have? Apple menu > **About This Mac**: *Chip: Apple M…* means an Apple chip.
+
+**2. The QE2027 launcher** (small):
+
+- **Mac:** [QE2027_Mac.zip](https://github.com/sairajdream/qe2027/releases/latest/download/QE2027_Mac.zip)
+- **Windows:** [QE2027_Windows.zip](https://github.com/sairajdream/qe2027/releases/latest/download/QE2027_Windows.zip)
+- **Linux:** [QE2027_Linux.zip](https://github.com/sairajdream/qe2027/releases/latest/download/QE2027_Linux.zip)
+
+Unzip the launcher:
+- **Mac:** double-click the zip.
+- **Windows:** right-click the zip > **Extract All** > **Extract**.
+- **Linux:** right-click the zip > **Extract Here**.
+
+You get one file: **QE2027**. You can move it anywhere, for example to your Desktop.
+**Leave the image file in your Downloads folder** (or put it next to the QE2027 file): the first Start finds it there.
+
+<details>
+<summary>No image file? Or it's somewhere else?</summary>
+
+- **No image file:** that's fine. The first Start downloads QE2027 itself (10 to 20 minutes).
+- **On a USB stick or another folder:** copy it to Downloads, or install it yourself in Terminal (Mac, Linux)
+  or Command Prompt (Windows): type `docker load -i ` (with a space at the end), drag the file into the
+  window, and press Enter. Then Start.
+
+</details>
+
+## Step 2: Install Docker (one time)
+
+Docker is a free app that runs ready-made Linux systems like QE2027 on your laptop.
 
 <details>
 <summary><b>Mac</b></summary>
@@ -62,41 +99,6 @@ If it asks to update WSL: open **Command Prompt**, type `wsl --update`, press En
 
 </details>
 
-## Step 2: Download QE2027
-
-Download the file for your computer:
-
-- **Mac:** [QE2027_Mac.zip](https://github.com/sairajdream/qe2027/releases/latest/download/QE2027_Mac.zip)
-- **Windows:** [QE2027_Windows.zip](https://github.com/sairajdream/qe2027/releases/latest/download/QE2027_Windows.zip)
-- **Linux:** [QE2027_Linux.zip](https://github.com/sairajdream/qe2027/releases/latest/download/QE2027_Linux.zip)
-
-Unzip it:
-- **Mac:** double-click the zip.
-- **Windows:** right-click the zip > **Extract All** > **Extract**.
-- **Linux:** right-click the zip > **Extract Here**.
-
-You get one file: **QE2027**. Move it anywhere you like, for example to your Desktop.
-
-### Slow internet? Download the image file
-
-QE2027 normally downloads itself at the first start. Instead, you can download it in your browser
-(you see the progress, and an interrupted download can be resumed), or copy it from a USB stick:
-
-- **Mac with an Apple chip (M1 or newer), or Windows on ARM:** [QE2027_image_ARM.tar](https://github.com/sairajdream/qe2027/releases/download/v2.0/QE2027_image_ARM.tar) (1.7 GB)
-- **All other computers** (Windows, Linux, Intel Mac): [QE2027_image_Intel_AMD.tar](https://github.com/sairajdream/qe2027/releases/download/v2.0/QE2027_image_Intel_AMD.tar) (1.6 GB)
-
-Not sure which Mac you have? Apple menu > **About This Mac**: *Chip: Apple M…* means an Apple chip.
-
-Leave the file in your **Downloads** folder (or put it next to the QE2027 file). At the first Start, QE2027
-finds it and installs from it in about a minute. After that you can delete it. **3 Update** still works over
-the internet and only downloads what changed.
-
-If the file is somewhere else, install it yourself in Terminal (Mac, Linux) or Command Prompt (Windows),
-then Start. Type `docker load -i ` (with a space at the end), drag the file into the window, and press Enter:
-```
-docker load -i QE2027_image_ARM.tar
-```
-
 ## Step 3: Start
 
 Make sure Docker is open first.
@@ -131,7 +133,7 @@ Make sure Docker is open first.
 
 </details>
 
-The first start downloads QE2027 (10 to 20 minutes, one time only), or installs it from the image file in about a minute. After that it starts in seconds.
+The first start installs QE2027 from the image file (about a minute) or, without it, downloads QE2027 (10 to 20 minutes). One time only: after that it starts in seconds.
 
 Your browser opens the desktop at **http://localhost:6080**.
 
@@ -185,7 +187,7 @@ You can open these files with your normal apps too. They are never deleted, even
 |---|---|
 | "Docker is not installed" | Do Step 1. |
 | "Docker didn't start" | Open Docker and wait until it's ready, then Start again. |
-| "Download failed" | Check your internet and Start again. It continues where it stopped. Or use the [image file](#slow-internet-download-the-image-file). |
+| "Download failed" | Check your internet and Start again. It continues where it stopped. Or download the [image file](#step-1-start-the-downloads-do-this-first) in your browser. |
 | "That file is incomplete or damaged" | The image file didn't download completely. Delete it and download it again. |
 | Browser says "can't connect" | Wait 10 seconds and reload. |
 | Grey screen or "Disconnected" | Reload the page. |
