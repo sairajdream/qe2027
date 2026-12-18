@@ -67,18 +67,21 @@ Docker is a free app that runs ready-made Linux systems like QE2027.
 <details>
 <summary><b>Windows</b></summary>
 
-1. Install WSL (Docker needs it):
+1. Check virtualisation is on:
+   - **Task Manager** (Ctrl+Shift+Esc) > **Performance** > **CPU**.
+   - It must say **Virtualization: Enabled**. If not, see [Problems](#problems).
+2. Install WSL (Docker needs it):
    - Start > type `cmd` > right-click **Command Prompt** > **Run as administrator**.
    - Run:
      ```
      wsl --install --web-download
      ```
    - Restart the laptop.
-2. Download **Docker Desktop**: https://www.docker.com/products/docker-desktop/
-3. Run the installer. Keep **Use WSL 2** ticked.
-4. Restart if asked.
-5. Open **Docker Desktop** > **Accept** > skip sign-in.
-6. Wait for **Engine running** (bottom left).
+3. Download **Docker Desktop**: https://www.docker.com/products/docker-desktop/
+4. Run the installer. Keep **Use WSL 2** ticked.
+5. Restart if asked.
+6. Open **Docker Desktop** > **Accept** > skip sign-in.
+7. Wait for **Engine running** (bottom left).
 
 WSL problems? See [Problems](#problems).
 
@@ -188,6 +191,7 @@ Free for academic use, but its licence doesn't let us include it, so:
 
 | Problem | Fix |
 |---|---|
+| Windows: "Virtualization: Disabled" or Docker says "Virtualization support not detected" | Restart > open BIOS (F2, F10, Del or Esc while starting) > enable **Intel Virtualization Technology (VT-x)** or **SVM Mode** (AMD) > save and exit. |
 | WSL: "Not enough memory resources" | Restart the laptop, then run `wsl --install --web-download` again (as administrator). |
 | Docker asks to update WSL | As administrator: `wsl --update --web-download` |
 | "Docker is not installed" | Do Step 2. |
