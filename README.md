@@ -155,11 +155,12 @@ Open Docker first.
 
 ## Your files
 
-- Save your work in **My Work Folder** (desktop icon).
-- It's the **dft_work** folder on your own computer:
-  - Mac: `/Users/<your name>/dft_work`
-  - Windows: `C:\Users\<your name>\dft_work`
+- Save your work in **My Work Folder** (desktop icon). In the Terminal: `cd ~/work`
+- It's the **dft_work** folder on your own computer (made at the first Start):
+  - Windows: `C:\Users\<your name>\dft_work`. Quick way: File Explorer > address bar > type `%USERPROFILE%\dft_work` > Enter.
+  - Mac: `/Users/<your name>/dft_work`. Quick way: Finder > Cmd+Shift+G > type `~/dft_work` > Enter.
   - Linux: `/home/<your name>/dft_work`
+- Only this folder is shared. QE2027 can't see the rest of your computer.
 - Never deleted, even by Update or Reset.
 
 ## Quick tips
