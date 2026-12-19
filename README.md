@@ -179,6 +179,22 @@ Open Docker first.
   - Chrome/Edge ask to **see your clipboard** once: click **Allow**.
   - Safari/Firefox: paste with the keyboard only.
 
+## Open files and plots
+
+- Open any file with the right app: `gio open <file>`
+  - Images (PNG, JPG): image viewer
+  - PDF, EPS: Atril (install it first, below)
+  - Text and scripts: text editor
+- Or double-click the file in **My Work Folder**.
+- `open` and `xdg-open` don't work here. Use `gio open`.
+- Install Atril (for PDF and EPS files), once:
+  ```
+  sudo apt update
+  sudo apt install -y atril ghostscript
+  ```
+- Install again after **Update** or **Reset**.
+- Tip: in gnuplot, save plots as PNG: `set terminal pngcairo` and `set output "plot.png"`
+
 ## VESTA
 
 Free for academic use, but its licence doesn't let us include it, so:
